@@ -1,88 +1,83 @@
 # Getting Started
 
-## What you'll need
+## Stuff you need
 
-- **BIOAMP EXG Pill** — the sensor that picks up biological signals
-- **SIPEED MAXDUINO** — the brain that reads the sensor and talks to your PC (any Arduino with analog input works too)
-- **3-lead electrode cable + electrodes** — these go on your skin
-- **USB cable** — to flash the firmware
-- **Jumper wires** — for connections
+- BIOAMP EXG Pill (the sensor)
+- SIPEED MAXDUINO (or any Arduino with an analog pin)
+- Electrode cable + 3 electrodes
+- USB cable
+- Some jumper wires
 
-## Step 1: Wire it up
+## 1. Wire it
 
-Connect everything as shown in the [wiring guide](wiring.md). It's just four wires — power, ground, and a signal pin.
+Check [wiring.md](wiring.md). It's literally 4 wires, nothing complicated.
 
-## Step 2: Flash the firmware
+## 2. Flash the firmware
 
-### If you're using Arduino IDE
+### Arduino IDE way
 
-1. Open `firmware/exg_bridge/exg_bridge.ino`
-2. Pick your board (SIPEED MAIXDUINO or whatever you're using)
-3. Select the right COM port
-4. Hit Upload
+Open `firmware/exg_bridge/exg_bridge.ino`, pick your board, pick the COM port, click upload. Standard stuff.
 
-### If you're using PlatformIO
+### PlatformIO way
 
 ```bash
 cd firmware/exg_bridge
 pio run --target upload
 ```
 
-## Step 3: Install Python dependencies
+## 3. Install Python stuff
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Step 4: Start recording
+## 4. Start recording
 
 ```bash
 python python/data_acquisition.py --port COM3 --baud 115200
 ```
 
-This'll start logging data to a CSV file. You'll see timestamp, raw value, and filtered value scrolling by.
+You'll see numbers scrolling — timestamp, raw ADC value, filtered value. It saves everything to a CSV automatically.
 
-## Step 5: Watch it live
+## 5. See the signal
 
 ```bash
 python python/visualization.py
 ```
 
-Two plots pop up — one shows the filtered signal in real time, the other shows the frequency spectrum. It's pretty satisfying to watch your own brainwaves (or muscle twitches) show up as a moving line.
+Two plots show up — signal over time on top, frequency spectrum on bottom. Watching your own muscle twitches or brainwaves show up on screen is kind of satisfying ngl.
 
-## Playing with the data
+## Messing with recorded data
 
 ```python
 from python.signal_processing import band_pass, compute_fft, band_power, EEG_BANDS
 import numpy as np
 
-# Load a session
 data = np.loadtxt("data/session.csv", delimiter=",", skiprows=1)
 filtered = band_pass(data[:, 2], low=0.5, high=50, fs=250)
 
-# See what frequencies are in there
+# Check frequency content
 freqs, fft_vals = compute_fft(filtered, fs=250)
 
-# How much alpha (the "eyes closed, relaxed" band) is there?
-alpha_power = band_power(freqs, fft_vals, EEG_BANDS["alpha"])
-print(f"Alpha power: {alpha_power:.4f}")
+# How much alpha (relaxed state) is in there?
+alpha = band_power(freqs, fft_vals, EEG_BANDS["alpha"])
+print(f"Alpha power: {alpha:.4f}")
 ```
 
-## Project structure at a glance
+## Project layout
 
 ```
 neuroplayground/
 ├── firmware/
-│   ├── exg_bridge/exg_bridge.ino     # Main firmware
-│   └── lib/EXGBridge/                # C++ library for EXG reads + filtering
+│   ├── exg_bridge/exg_bridge.ino     # The firmware
+│   └── lib/EXGBridge/                # C++ lib for reading EXG
 ├── python/
-│   ├── config.py                     # Serial port, baud, buffer settings
-│   ├── data_acquisition.py           # Reads serial, saves to CSV
-│   ├── signal_processing.py          # Filters, FFT, frequency band analysis
-│   └── visualization.py              # Real-time matplotlib plots
-├── docs/                             # Wiring, protocol, signal processing notes
-├── data/                             # Your recorded sessions
+│   ├── config.py                     # Settings
+│   ├── data_acquisition.py           # Serial logger
+│   ├── signal_processing.py          # Filters and FFT
+│   └── visualization.py              # Live plots
+├── docs/
+├── data/
 ├── requirements.txt
-├── .gitignore
 └── README.md
 ```

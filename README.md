@@ -1,50 +1,50 @@
 # NeuroPlayground
 
 > Messing around with brain signals using a BIOAMP EXG Pill and a SIPEED MAXDUINO.  
-> ⚠️ Old project — my original hardware prototype is long dead. This is the code skeleton I had at the time.
+> ⚠️ Old project — hardware is dead, this is just the code skeleton I had.
 
-I was curious about how biological signals work — EEG, EMG, the whole idea of reading what your body is doing electrically and turning that into data a computer can understand. This project was my playground for that.
+I got curious about EEG and bio-signals one day and ended up with an EXG Pill and a MAXDUINO. Wanted to see if I could read my own brainwaves. Turns out it's mostly noise with a tiny bit of signal hidden in it. Never got as far as I wanted — the prototype broke before I could do anything cool with it.
 
-It's not a polished product. It's a learning diary in code form. I was figuring out signal acquisition, filtering out noise, and slowly making sense of the blips on the screen. The prototype is gone now, but the code structure is here in case someone wants to pick up where I left off.
+The code here is what I had when it was still working. If you have the hardware, it might save you some time figuring out the basics.
 
-## What's inside
+## What's in here
 
 ```
 neuroplayground/
 ├── firmware/
-│   ├── exg_bridge/          # Arduino sketch that reads the EXG Pill
-│   └── lib/EXGBridge/       # Small C++ library I built for cleaner code
+│   ├── exg_bridge/          # Arduino sketch — reads the EXG Pill
+│   └── lib/EXGBridge/       # Small C++ library I hacked together
 ├── python/
-│   ├── data_acquisition.py  # Grabs serial data and saves it to CSV
-│   ├── signal_processing.py # Trying to make sense of the noise (filters, FFT)
-│   └── visualization.py     # Real-time plots so I can actually see what's happening
-├── data/                    # Recorded sessions live here
-├── docs/                    # Wiring guide, signal basics, protocol notes
+│   ├── data_acquisition.py  # Grabs serial data, saves to CSV
+│   ├── signal_processing.py # Filters and FFT stuff
+│   └── visualization.py     # Real-time plots
+├── data/                    # Where recordings go
+├── docs/                    # Wiring and notes
 └── requirements.txt
 ```
 
-## Hardware I'm using
+## Hardware
 
-| Thing | What it does |
-|-------|-------------|
-| BIOAMP EXG Pill | Reads bio-signals (EEG/EMG/ECG) from electrodes |
-| SIPEED MAXDUINO | RISC-V board that reads the EXG Pill and talks to my computer |
-| 3-lead electrode cable | Sticks to your head (or arm) and picks up signals |
+| Part | Role |
+|------|------|
+| BIOAMP EXG Pill | Picks up bio-signals from electrodes |
+| SIPEED MAXDUINO | Reads the sensor, sends data over USB |
+| 3-lead electrode cable | Goes on your skin |
 
-## Quick start
+## Quick start if you have the hardware
 
-**1. Flash the board** — Open `firmware/exg_bridge/` in Arduino IDE or PlatformIO and upload it to the MAXDUINO.
+**1. Flash the board** — Open `firmware/exg_bridge/` in Arduino IDE or PlatformIO, upload to MAXDUINO.
 
-**2. Install Python stuff** — `pip install -r requirements.txt`
+**2. Python deps** — `pip install -r requirements.txt`
 
-**3. Start reading data** — `python python/data_acquisition.py --port COM3 --baud 115200`
+**3. Read data** — `python python/data_acquisition.py --port COM3 --baud 115200`
 
-**4. See it live** — `python python/visualization.py` opens a real-time plot.
+**4. See it** — `python python/visualization.py` shows real-time plots.
 
 ## Status
 
-⚠️ **Archived project.** The original prototype (BIOAMP EXG Pill + MAXDUINO) broke a while ago. The code and docs are what's left — a basic BCI experimentation framework. If you have the hardware, you can still use this to get started with bio-signal reading. I just can't test it anymore.
+Archived. Hardware broke before I could build anything meaningful. The code compiles and the structure makes sense on paper, but I can't test or verify any of it anymore.
 
-## Where I got to
+## What worked before it died
 
-Before the hardware died, I could reliably read signals, filter out the worst of the noise, and see frequency patterns on a graph. Next steps would have been better artifact rejection and maybe training something simple to detect blinks or alpha waves.
+I could see signals on the graph. Filters cleaned up the noise reasonably well. You could watch the frequency spectrum shift when you closed your eyes (alpha band). Was planning to work on artifact rejection and maybe train something simple to detect blinks, but never got there.

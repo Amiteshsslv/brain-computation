@@ -1,63 +1,63 @@
-# Signal Processing — Making Sense of the Noise
+# Signal Processing
 
-## How data flows
+## How it flows
 
 ```
-EXG Pill (electrodes) → MAXDUINO (ADC) → Serial (USB) → Python → filter → analyze → plot
+Electrodes → EXG Pill → MAXDUINO ADC → USB Serial → Python → filtered → plotted
 ```
 
-## Filters I'm using
+## Filters I threw at it
 
-Biological signals are noisy. Like, really noisy. Here's what I throw at them to clean them up:
+Bio-signals are stupidly noisy. Here's what I used:
 
-| Filter | What it does | Cutoff |
-|--------|-------------|--------|
-| Moving average | Smooths out jitter (runs on the board itself) | Window of 5 samples |
-| High-pass | Kills DC drift (that slow wandering baseline) | 0.5 Hz |
-| Low-pass | Blocks muscle noise and high-frequency junk | 50 Hz |
-| Band-pass | Only lets through the frequencies I care about | 0.5–50 Hz |
+| Filter | Why | Cutoff |
+|--------|-----|--------|
+| Moving average | Smooths out random jitter (runs on the board) | 5 samples |
+| High-pass | Kills DC drift (baseline wandering around) | 0.5 Hz |
+| Low-pass | Blocks muscle noise and general crap | 50 Hz |
+| Band-pass | Only keep what I care about | 0.5–50 Hz |
 
-## EEG frequency bands
+## EEG bands (roughly)
 
-If you're recording from the scalp, different mental states show up at different frequencies:
+If you have electrodes on your scalp:
 
-| Band | Freq | What it means |
-|------|------|---------------|
-| Delta | 0.5–4 Hz | Deep sleep |
-| Theta | 4–8 Hz | Drowsy, meditative |
-| Alpha | 8–13 Hz | Relaxed, eyes closed |
-| Beta | 13–30 Hz | Focused, thinking |
-| Gamma | 30–50 Hz | High-level processing |
+| Band | Hz | What's happening |
+|------|----|-----------------|
+| Delta | 0.5–4 | Deep sleep |
+| Theta | 4–8 | Drowsy, zoning out |
+| Alpha | 8–13 | Relaxed, eyes shut |
+| Beta | 13–30 | Focused, thinking |
+| Gamma | 30–50 | Brain doing brain stuff |
 
-The classic demo: close your eyes and alpha power goes up. Open them, it drops. That's how you know your setup is actually working.
+Quick test — close your eyes, alpha goes up. Open them, alpha drops. If this works, your setup is probably fine.
 
-## Things that mess up your signal
+## What ruins your signal
 
-- **Blinking** — huge spikes in frontal electrodes. Solution: throw out segments that go beyond ±3 standard deviations.
-- **Moving** — broad noise across all frequencies. Solution: band-pass filter.
-- **Power line hum** — that 50/60 Hz buzz. Solution: notch filter or better grounding.
-- **DC drift** — the baseline slowly floats around. Solution: high-pass filter at 0.5 Hz.
+- **Blinking** — huge spikes. Toss segments that go beyond 3 standard deviations.
+- **Moving** — noise everywhere. Band-pass helps.
+- **Power line hum** — 50/60 Hz buzz. Notch filter or ground things better.
+- **Drift** — baseline slowly moves. High-pass at 0.5 Hz fixes it.
 
-## How to tell if your signal is any good
+## Is your signal even usable?
 
-1. Close your eyes — you should see alpha (8–13 Hz) show up clearly
-2. Open your eyes — alpha should drop
-3. The baseline should not drift wildly
-4. The noise floor should be at least 10 dB below your signal
+1. Close eyes → alpha should appear
+2. Open eyes → alpha should drop
+3. Baseline shouldn't drift like crazy
+4. Noise floor should be at least 10 dB below signal
 
-## Python functions you'll use
+## Python functions
 
 ### `signal_processing.low_pass(data, cutoff=50, fs=250, order=4)`
-Smooths out high-frequency noise.
+Kills high frequency noise.
 
 ### `signal_processing.high_pass(data, cutoff=0.5, fs=250, order=4)`
-Removes slow drift from the signal.
+Gets rid of baseline drift.
 
 ### `signal_processing.band_pass(data, low=0.5, high=50, fs=250, order=4)`
-Lets through only the frequencies you care about. This is the one you'll use most.
+Band-pass filter. You'll use this the most.
 
 ### `signal_processing.compute_fft(data, fs=250)`
-Turns your time-domain signal into a frequency spectrum. Returns (frequencies, magnitudes).
+Converts signal to frequency domain. Returns (frequencies, magnitudes).
 
 ### `signal_processing.band_power(freqs, fft_vals, band)`
-Tells you how much power is in a specific frequency band. Good for measuring alpha, beta, etc.
+Power in a specific frequency band. Useful for alpha/beta/etc measurements.

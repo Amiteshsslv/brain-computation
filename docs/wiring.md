@@ -1,6 +1,6 @@
-# Wiring Guide
+# Wiring
 
-## BIOAMP EXG Pill → SIPEED MAXDUINO
+## EXG Pill → MAXDUINO
 
 ```
 EXG Pill       MAXDUINO
@@ -10,11 +10,11 @@ GND      →     GND
 OUT      →     A0 (GPIO 26 on Maixduino)
 ```
 
-### Notes
+## Few things I learned
 
-- Use shielded cables for the electrode leads to reduce noise.
-- Keep the EXG Pill as close to the MAXDUINO as possible.
-- For EEG: place electrodes at O1/O2 (occipital) with reference at A1/A2 (earlobe).
-- For EMG: place electrodes on the muscle belly with a reference nearby.
-- The EXG Pill outputs an analog voltage proportional to the measured bio-signal.
-- The MAXDUINO's ADC reads this voltage and streams it over Serial.
+- Use shielded cables for electrodes or you'll pick up everything in the room
+- Keep the EXG Pill close to the board
+- For EEG: O1/O2 positions on the back of the head, reference on earlobe
+- For EMG: anywhere on a muscle belly, reference nearby
+- EXG Pill outputs analog voltage proportional to the signal
+- MAXDUINO's ADC converts it and sends over Serial
