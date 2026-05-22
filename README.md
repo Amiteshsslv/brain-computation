@@ -1,10 +1,11 @@
 # NeuroPlayground
 
-> Messing around with brain signals using a BIOAMP EXG Pill and a SIPEED MAXDUINO.
+> Messing around with brain signals using a BIOAMP EXG Pill and a SIPEED MAXDUINO.  
+> ⚠️ Old project — my original hardware prototype is long dead. This is the code skeleton I had at the time.
 
-I've been curious about how biological signals work — EEG, EMG, the whole idea of reading what your body is doing electrically and turning that into data a computer can understand. This project is my playground for that.
+I was curious about how biological signals work — EEG, EMG, the whole idea of reading what your body is doing electrically and turning that into data a computer can understand. This project was my playground for that.
 
-It's not a polished product. It's more of a learning diary in code form. I'm figuring out signal acquisition, filtering out noise, and slowly making sense of the blips on the screen.
+It's not a polished product. It's a learning diary in code form. I was figuring out signal acquisition, filtering out noise, and slowly making sense of the blips on the screen. The prototype is gone now, but the code structure is here in case someone wants to pick up where I left off.
 
 ## What's inside
 
@@ -40,8 +41,10 @@ neuroplayground/
 
 **4. See it live** — `python python/visualization.py` opens a real-time plot.
 
-## Where I'm at
+## Status
 
-Right now I can reliably read signals, filter out the worst of the noise, and see frequency patterns on a graph. Next steps are figuring out better artifact rejection and maybe training something simple to detect blinks or alpha waves.
+⚠️ **Archived project.** The original prototype (BIOAMP EXG Pill + MAXDUINO) broke a while ago. The code and docs are what's left — a basic BCI experimentation framework. If you have the hardware, you can still use this to get started with bio-signal reading. I just can't test it anymore.
 
-This is a weekend-and-evening project. It moves slow, but it's fun.
+## Where I got to
+
+Before the hardware died, I could reliably read signals, filter out the worst of the noise, and see frequency patterns on a graph. Next steps would have been better artifact rejection and maybe training something simple to detect blinks or alpha waves.
