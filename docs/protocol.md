@@ -1,14 +1,14 @@
-# Serial Protocol
+# Serial Protocol — How the Board Talks to Your Computer
 
-## Data Format
+## Data format
 
-The firmware streams data over USB Serial at 115200 baud in CSV format:
+The MAXDUINO sends data over USB Serial at 115200 baud, one line per sample:
 
 ```
 timestamp_ms,raw_adc_value,filtered_value
 ```
 
-### Example Output
+### What that looks like in practice
 
 ```
 1572,2048,2050
@@ -16,23 +16,25 @@ timestamp_ms,raw_adc_value,filtered_value
 1580,2044,2048
 ```
 
-- **timestamp_ms**: Milliseconds since board boot (from `millis()`)
-- **raw_adc_value**: Direct ADC reading (0–4095 on 12-bit ADC)
-- **filtered_value**: After onboard moving-average filter (baseline-corrected on the Python side)
+Each line has three things:
 
-## Configuration Commands (Future)
+- **timestamp_ms** — milliseconds since the board booted up (from `millis()`)
+- **raw_adc_value** — the direct ADC reading, usually between 0 and 4095
+- **filtered_value** — after the onboard moving-average filter smooths it out (on the Python side, baseline gets subtracted too)
 
-These can be sent from the Python side to the firmware:
+## Commands you can send (planned)
 
-| Command | Format | Description |
-|---------|--------|-------------|
-| Set rate | `RATE,{hz}\n` | Change sample rate |
-| Calibrate | `CAL\n` | Trigger baseline calibration |
-| Status | `STATUS\n` | Print current config |
+These aren't implemented in the firmware yet, but the plan is to let the Python side send commands back:
 
-## Notes
+| What | How to send it | What it does |
+|------|---------------|-------------|
+| Change rate | `RATE,{hz}\n` | Set sample rate |
+| Calibrate | `CAL\n` | Re-calibrate the baseline |
+| Status | `STATUS\n` | Print current settings |
 
-- Baud rate: 115200 (configurable in both firmware and Python)
-- No flow control
-- One CSV row per sample
-- Default sample rate: 250 Hz
+## A few notes
+
+- Baud rate is 115200 by default, but you can change it in both the firmware and Python config
+- No flow control — the board just streams continuously
+- One CSV row per sample, always
+- Default sample rate is 250 Hz (that's 250 readings per second)

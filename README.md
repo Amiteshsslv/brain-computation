@@ -1,52 +1,47 @@
 # NeuroPlayground
 
-> Experimental BCI framework using BIOAMP EXG Pill + SIPEED MAXDUINO.
+> Messing around with brain signals using a BIOAMP EXG Pill and a SIPEED MAXDUINO.
 
-Exploring how biological signals (EEG, EMG, ECG) can be read, processed, and interpreted using accessible hardware. This is a learning-focused project — understanding signal acquisition, filtering, and basic neural signal processing.
+I've been curious about how biological signals work — EEG, EMG, the whole idea of reading what your body is doing electrically and turning that into data a computer can understand. This project is my playground for that.
 
-## Project Structure
+It's not a polished product. It's more of a learning diary in code form. I'm figuring out signal acquisition, filtering out noise, and slowly making sense of the blips on the screen.
+
+## What's inside
 
 ```
 neuroplayground/
 ├── firmware/
-│   ├── exg_bridge/          # Arduino/Maixduino firmware for EXG Pill
-│   └── lib/EXGBridge/       # Reusable library for EXG communication
+│   ├── exg_bridge/          # Arduino sketch that reads the EXG Pill
+│   └── lib/EXGBridge/       # Small C++ library I built for cleaner code
 ├── python/
-│   ├── data_acquisition.py  # Read & log serial data from the board
-│   ├── signal_processing.py # Filters, FFT, peak detection
-│   └── visualization.py     # Real-time plotting of EEG data
-├── data/                    # Captured signal recordings
-├── docs/
-│   └── wiring.md            # Hardware connections & pinout
+│   ├── data_acquisition.py  # Grabs serial data and saves it to CSV
+│   ├── signal_processing.py # Trying to make sense of the noise (filters, FFT)
+│   └── visualization.py     # Real-time plots so I can actually see what's happening
+├── data/                    # Recorded sessions live here
+├── docs/                    # Wiring guide, signal basics, protocol notes
 └── requirements.txt
 ```
 
-## Hardware
+## Hardware I'm using
 
-| Component | Role |
-|-----------|------|
-| BIOAMP EXG Pill | Analog front-end for bio-signal acquisition (EEG/EMG/ECG) |
-| SIPEED MAXDUINO (Maixduino) | RISC-V board with I2S/ADC for reading EXG Pill output |
-| Electrodes | 3-lead for basic EEG/EMG capture |
+| Thing | What it does |
+|-------|-------------|
+| BIOAMP EXG Pill | Reads bio-signals (EEG/EMG/ECG) from electrodes |
+| SIPEED MAXDUINO | RISC-V board that reads the EXG Pill and talks to my computer |
+| 3-lead electrode cable | Sticks to your head (or arm) and picks up signals |
 
-## Getting Started
+## Quick start
 
-### 1. Flash Firmware
+**1. Flash the board** — Open `firmware/exg_bridge/` in Arduino IDE or PlatformIO and upload it to the MAXDUINO.
 
-Open `firmware/exg_bridge/` in Arduino IDE or PlatformIO, set your serial config, and upload to the MAXDUINO.
+**2. Install Python stuff** — `pip install -r requirements.txt`
 
-### 2. Install Python Dependencies
+**3. Start reading data** — `python python/data_acquisition.py --port COM3 --baud 115200`
 
-```bash
-pip install -r requirements.txt
-```
+**4. See it live** — `python python/visualization.py` opens a real-time plot.
 
-### 3. Run Acquisition
+## Where I'm at
 
-```bash
-python python/data_acquisition.py --port COM3 --baud 115200
-```
+Right now I can reliably read signals, filter out the worst of the noise, and see frequency patterns on a graph. Next steps are figuring out better artifact rejection and maybe training something simple to detect blinks or alpha waves.
 
-## Status
-
-Early experimentation phase. Basic signal reading and visualization working.
+This is a weekend-and-evening project. It moves slow, but it's fun.

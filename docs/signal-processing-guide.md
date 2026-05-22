@@ -1,62 +1,63 @@
-# Signal Processing Guide
+# Signal Processing — Making Sense of the Noise
 
-## Understanding the Pipeline
+## How data flows
 
 ```
-EXG Pill → MAXDUINO ADC → Serial → Python → Filter → Analyze → Visualize
+EXG Pill (electrodes) → MAXDUINO (ADC) → Serial (USB) → Python → filter → analyze → plot
 ```
 
-## Filtering
+## Filters I'm using
 
-Biological signals are noisy. The processing pipeline applies:
+Biological signals are noisy. Like, really noisy. Here's what I throw at them to clean them up:
 
-| Filter | Purpose | Typical Cutoff |
-|--------|---------|----------------|
-| Moving Average | Remove high-frequency noise (firmware) | Window size 5 |
-| High-pass | Remove DC offset and drift | 0.5 Hz |
-| Low-pass | Remove muscle noise and aliasing | 50 Hz |
-| Band-pass | Isolate specific frequency band | 0.5–50 Hz |
+| Filter | What it does | Cutoff |
+|--------|-------------|--------|
+| Moving average | Smooths out jitter (runs on the board itself) | Window of 5 samples |
+| High-pass | Kills DC drift (that slow wandering baseline) | 0.5 Hz |
+| Low-pass | Blocks muscle noise and high-frequency junk | 50 Hz |
+| Band-pass | Only lets through the frequencies I care about | 0.5–50 Hz |
 
-## EEG Frequency Bands
+## EEG frequency bands
 
-| Band | Frequency | Associated With |
-|------|-----------|----------------|
+If you're recording from the scalp, different mental states show up at different frequencies:
+
+| Band | Freq | What it means |
+|------|------|---------------|
 | Delta | 0.5–4 Hz | Deep sleep |
-| Theta | 4–8 Hz | Drowsiness, meditation |
+| Theta | 4–8 Hz | Drowsy, meditative |
 | Alpha | 8–13 Hz | Relaxed, eyes closed |
-| Beta | 13–30 Hz | Active thinking, focus |
-| Gamma | 30–50 Hz | High-level cognition |
+| Beta | 13–30 Hz | Focused, thinking |
+| Gamma | 30–50 Hz | High-level processing |
 
-## Artifact Rejection
+The classic demo: close your eyes and alpha power goes up. Open them, it drops. That's how you know your setup is actually working.
 
-Common artifacts and how to handle them:
+## Things that mess up your signal
 
-- **Blinking**: Large spike in frontal electrodes — discard segments exceeding ±3σ
-- **Movement**: Broad-spectrum noise — apply band-pass filter
-- **50/60 Hz hum**: Use notch filter or ensure proper electrode grounding
-- **DC drift**: Apply high-pass filter at 0.5 Hz
+- **Blinking** — huge spikes in frontal electrodes. Solution: throw out segments that go beyond ±3 standard deviations.
+- **Moving** — broad noise across all frequencies. Solution: band-pass filter.
+- **Power line hum** — that 50/60 Hz buzz. Solution: notch filter or better grounding.
+- **DC drift** — the baseline slowly floats around. Solution: high-pass filter at 0.5 Hz.
 
-## Measuring Signal Quality
+## How to tell if your signal is any good
 
-A good EEG signal should show:
-1. Clear alpha rhythm (8–13 Hz) when eyes are closed
-2. Alpha suppression when eyes open
-3. Stable baseline with no sudden drift
-4. Noise floor at least 10 dB below signal power
+1. Close your eyes — you should see alpha (8–13 Hz) show up clearly
+2. Open your eyes — alpha should drop
+3. The baseline should not drift wildly
+4. The noise floor should be at least 10 dB below your signal
 
-## Python API Reference
+## Python functions you'll use
 
 ### `signal_processing.low_pass(data, cutoff=50, fs=250, order=4)`
-Apply a low-pass Butterworth filter.
+Smooths out high-frequency noise.
 
 ### `signal_processing.high_pass(data, cutoff=0.5, fs=250, order=4)`
-Apply a high-pass Butterworth filter.
+Removes slow drift from the signal.
 
 ### `signal_processing.band_pass(data, low=0.5, high=50, fs=250, order=4)`
-Apply a band-pass Butterworth filter (recommended for most use cases).
+Lets through only the frequencies you care about. This is the one you'll use most.
 
 ### `signal_processing.compute_fft(data, fs=250)`
-Compute the FFT of a signal segment. Returns (frequencies, magnitudes).
+Turns your time-domain signal into a frequency spectrum. Returns (frequencies, magnitudes).
 
 ### `signal_processing.band_power(freqs, fft_vals, band)`
-Compute the total power in a frequency band.
+Tells you how much power is in a specific frequency band. Good for measuring alpha, beta, etc.

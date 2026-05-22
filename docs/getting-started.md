@@ -1,98 +1,87 @@
-# Getting Started with NeuroPlayground
+# Getting Started
 
-## What You Need
+## What you'll need
 
-- BIOAMP EXG Pill sensor
-- SIPEED MAXDUINO (or any Arduino-compatible board with analog input)
-- 3-lead electrode cable + electrodes
-- USB cable for flashing
-- Jumper wires
+- **BIOAMP EXG Pill** — the sensor that picks up biological signals
+- **SIPEED MAXDUINO** — the brain that reads the sensor and talks to your PC (any Arduino with analog input works too)
+- **3-lead electrode cable + electrodes** — these go on your skin
+- **USB cable** — to flash the firmware
+- **Jumper wires** — for connections
 
-## Step 1: Wiring
+## Step 1: Wire it up
 
-Connect the EXG Pill to your MAXDUINO as described in [wiring.md](wiring.md).
+Connect everything as shown in the [wiring guide](wiring.md). It's just four wires — power, ground, and a signal pin.
 
-## Step 2: Flash the Firmware
+## Step 2: Flash the firmware
 
-### Using Arduino IDE
+### If you're using Arduino IDE
 
-1. Open `firmware/exg_bridge/exg_bridge.ino` in Arduino IDE
-2. Select your board (SIPEED MAIXDUINO or appropriate board)
-3. Select the correct COM port
-4. Click Upload
+1. Open `firmware/exg_bridge/exg_bridge.ino`
+2. Pick your board (SIPEED MAIXDUINO or whatever you're using)
+3. Select the right COM port
+4. Hit Upload
 
-### Using PlatformIO
+### If you're using PlatformIO
 
-1. Open a terminal in the project root
-2. Navigate to the firmware directory:
-   ```
-   cd firmware/exg_bridge
-   ```
-3. Build and upload:
-   ```
-   pio run --target upload
-   ```
+```bash
+cd firmware/exg_bridge
+pio run --target upload
+```
 
-## Step 3: Install Python Dependencies
+## Step 3: Install Python dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Step 4: Run Data Acquisition
+## Step 4: Start recording
 
 ```bash
 python python/data_acquisition.py --port COM3 --baud 115200
 ```
 
-This will start logging raw and filtered signal data to a CSV file.
+This'll start logging data to a CSV file. You'll see timestamp, raw value, and filtered value scrolling by.
 
-## Step 5: Real-time Visualization
+## Step 5: Watch it live
 
 ```bash
 python python/visualization.py
 ```
 
-This opens a live plot showing the filtered signal and frequency spectrum.
+Two plots pop up — one shows the filtered signal in real time, the other shows the frequency spectrum. It's pretty satisfying to watch your own brainwaves (or muscle twitches) show up as a moving line.
 
-## Signal Processing Examples
+## Playing with the data
 
 ```python
 from python.signal_processing import band_pass, compute_fft, band_power, EEG_BANDS
 import numpy as np
 
-# Load your data
+# Load a session
 data = np.loadtxt("data/session.csv", delimiter=",", skiprows=1)
 filtered = band_pass(data[:, 2], low=0.5, high=50, fs=250)
 
-# Compute frequency spectrum
+# See what frequencies are in there
 freqs, fft_vals = compute_fft(filtered, fs=250)
 
-# Get alpha band power (8-13 Hz)
+# How much alpha (the "eyes closed, relaxed" band) is there?
 alpha_power = band_power(freqs, fft_vals, EEG_BANDS["alpha"])
 print(f"Alpha power: {alpha_power:.4f}")
 ```
 
-## Project Structure Reference
+## Project structure at a glance
 
 ```
 neuroplayground/
 ├── firmware/
-│   ├── exg_bridge/
-│   │   └── exg_bridge.ino        # Main firmware sketch
-│   └── lib/
-│       └── EXGBridge/            # Reusable C++ library
-│           ├── EXGBridge.h
-│           └── EXGBridge.cpp
+│   ├── exg_bridge/exg_bridge.ino     # Main firmware
+│   └── lib/EXGBridge/                # C++ library for EXG reads + filtering
 ├── python/
-│   ├── config.py                 # Serial & plot configuration
-│   ├── data_acquisition.py       # Serial reader & CSV logger
-│   ├── signal_processing.py      # Filters, FFT, band power
-│   └── visualization.py          # Real-time matplotlib plots
-├── docs/
-│   ├── wiring.md                 # Hardware pinout guide
-│   └── getting-started.md        # This file
-├── data/                         # Captured signal recordings
+│   ├── config.py                     # Serial port, baud, buffer settings
+│   ├── data_acquisition.py           # Reads serial, saves to CSV
+│   ├── signal_processing.py          # Filters, FFT, frequency band analysis
+│   └── visualization.py              # Real-time matplotlib plots
+├── docs/                             # Wiring, protocol, signal processing notes
+├── data/                             # Your recorded sessions
 ├── requirements.txt
 ├── .gitignore
 └── README.md
