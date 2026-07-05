@@ -1,9 +1,9 @@
 # NeuroPlayground
 
 > Messing around with brain signals using a BIOAMP EXG Pill and a SIPEED MAXDUINO.  
-> ⚠️ Old project — hardware is dead, this is just the code skeleton I had.
+> ⚠️ Old project, hardware is dead, this is just the code skeleton I had.
 
-I got curious about EEG and bio-signals one day and ended up with an EXG Pill and a MAXDUINO. Wanted to see if I could read my own brainwaves. Turns out it's mostly noise with a tiny bit of signal hidden in it. Never got as far as I wanted — the prototype broke before I could do anything cool with it.
+I got curious about EEG and bio-signals one day and ended up with an EXG Pill and a MAXDUINO. Wanted to see if I could read my own brainwaves. Turns out it's mostly noise with a tiny bit of signal hidden in it. Never got as far as I wanted, the prototype broke before I could do anything cool with it.
 
 The code here is what I had when it was still working. If you have the hardware, it might save you some time figuring out the basics.
 
@@ -47,4 +47,7 @@ Archived. Hardware broke before I could build anything meaningful. The code comp
 
 ## What worked before it died
 
-I could see signals on the graph. Filters cleaned up the noise reasonably well. You could watch the frequency spectrum shift when you closed your eyes (alpha band). Was planning to work on artifact rejection and maybe train something simple to detect blinks, but never got there.
+I could see signals on the graph. Filters cleaned up the noise reasonably well. You could watch the frequency spectrum shift when you closed your eyes (alpha band). Was planning to work on artifact rejection and maybe train something simple to detect blinks, but never got there cause capitalism rolls in but yeah something still is there.
+
+
+Peace
